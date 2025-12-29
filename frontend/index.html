@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result & GPA Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .main-container {
+            padding: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background-color: #0d6efd;
+            color: white;
+            font-weight: bold;
+        }
+        .table-responsive {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .transcript-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .gpa-display {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+        .badge-grade {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-mortarboard-fill"></i> Student Result & GPA Manager
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid main-container">
+        <!-- Student Management Section -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-people-fill"></i> Manage Students
+                    </div>
+                    <div class="card-body">
+                        <form id="studentForm" class="mb-3">
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="studentId" placeholder="Student ID" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="firstName" placeholder="First Name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="lastName" placeholder="Last Name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="email" class="form-control" id="email" placeholder="Email (optional)">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-plus-circle"></i> Add Student
+                            </button>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Management Section -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-book-fill"></i> Manage Courses
+                    </div>
+                    <div class="card-body">
+                        <form id="courseForm" class="mb-3">
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="courseCode" placeholder="Course Code (e.g., CS101)" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="courseName" placeholder="Course Name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="number" step="0.5" class="form-control" id="creditHours" placeholder="Credit Hours" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-plus-circle"></i> Add Course
+                            </button>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Credits</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="coursesTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Entry Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-pencil-fill"></i> Enter Grades
+                    </div>
+                    <div class="card-body">
+                        <form id="gradeForm" class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <select class="form-select" id="gradeStudent" required>
+                                    <option value="">Select Student</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="gradeCourse" required>
+                                    <option value="">Select Course</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="gradeLetter" required>
+                                    <option value="">Grade</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A">A</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B">B</option>
+                                    <option value="B-">B-</option>
+                                    <option value="C+">C+</option>
+                                    <option value="C">C</option>
+                                    <option value="C-">C-</option>
+                                    <option value="D+">D+</option>
+                                    <option value="D">D</option>
+                                    <option value="F">F</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control" id="semester" placeholder="Semester (e.g., Fall)">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control" id="academicYear" placeholder="Year (e.g., 2024)">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Add Grade
+                                </button>
+                            </div>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Course</th>
+                                        <th>Grade</th>
+                                        <th>Credits</th>
+                                        <th>Semester</th>
+                                        <th>Year</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesTable">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transcript View Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-file-earmark-text-fill"></i> View Transcript
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <select class="form-select" id="transcriptStudent">
+                                    <option value="">Select Student to View Transcript</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-info btn-sm me-2" onclick="loadTranscript()">
+                                    <i class="bi bi-eye"></i> View Transcript
+                                </button>
+                                <button class="btn btn-success btn-sm me-2" onclick="exportCSV()" id="exportCsvBtn" disabled>
+                                    <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="exportPDF()" id="exportPdfBtn" disabled>
+                                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div id="transcriptView">
+                            <!-- Transcript will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentTranscriptStudentId = null;
+
+        // Load all data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            loadCourses();
+            loadGrades();
+        });
+
+        // Student Management
+        document.getElementById('studentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                student_id: document.getElementById('studentId').value,
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('email').value
+            };
+            try {
+                const res = await fetch(`${API_BASE}/students`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    loadStudents();
+                    document.getElementById('studentForm').reset();
+                    showAlert('Student added successfully!', 'success');
+                } else {
+                    showAlert(result.error || 'Error adding student', 'danger');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        });
+
+        async function loadStudents() {
+            try {
+                const res = await fetch(`${API_BASE}/students`);
+                const students = await res.json();
+                const tbody = document.getElementById('studentsTable');
+                const selectStudent = document.getElementById('gradeStudent');
+                const transcriptSelect = document.getElementById('transcriptStudent');
+                
+                tbody.innerHTML = '';
+                selectStudent.innerHTML = '<option value="">Select Student</option>';
+                transcriptSelect.innerHTML = '<option value="">Select Student to View Transcript</option>';
+                
+                students.forEach(s => {
+                    // Table row
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${s.student_id}</td>
+                        <td>${s.first_name} ${s.last_name}</td>
+                        <td>${s.email || 'N/A'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    // Select options
+                    const opt1 = document.createElement('option');
+                    opt1.value = s.id;
+                    opt1.textContent = `${s.student_id} - ${s.first_name} ${s.last_name}`;
+                    selectStudent.appendChild(opt1);
+                    
+                    const opt2 = opt1.cloneNode(true);
+                    transcriptSelect.appendChild(opt2);
+                });
+            } catch (error) {
+                showAlert('Error loading students', 'danger');
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Delete this student? This will also delete all their grades!')) return;
+            try {
+                await fetch(`${API_BASE}/students/${id}`, {method: 'DELETE'});
+                loadStudents();
+                loadGrades();
+                showAlert('Student deleted', 'success');
+            } catch (error) {
+                showAlert('Error deleting student', 'danger');
+            }
+        }
+
+        // Course Management
+        document.getElementById('courseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                course_code: document.getElementById('courseCode').value,
+                course_name: document.getElementById('courseName').value,
+                credit_hours: parseFloat(document.getElementById('creditHours').value)
+            };
+            try {
+                const res = await fetch(`${API_BASE}/courses`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    loadCourses();
+                    document.getElementById('courseForm').reset();
+                    showAlert('Course added successfully!', 'success');
+                } else {
+                    showAlert(result.error || 'Error adding course', 'danger');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        });
+
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API_BASE}/courses`);
+                const courses = await res.json();
+                const tbody = document.getElementById('coursesTable');
+                const selectCourse = document.getElementById('gradeCourse');
+                
+                tbody.innerHTML = '';
+                selectCourse.innerHTML = '<option value="">Select Course</option>';
+                
+                courses.forEach(c => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${c.course_code}</td>
+                        <td>${c.course_name}</td>
+                        <td>${c.credit_hours}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.course_code} - ${c.course_name}`;
+                    selectCourse.appendChild(opt);
+                });
+            } catch (error) {
+                showAlert('Error loading courses', 'danger');
+            }
+        }
+
+        async function deleteCourse(id) {
+            if (!confirm('Delete this course? This will also delete all grades for this course!')) return;
+            try {
+                await fetch(`${API_BASE}/courses/${id}`, {method: 'DELETE'});
+                loadCourses();
+                loadGrades();
+                showAlert('Course deleted', 'success');
+            } catch (error) {
+                showAlert('Error deleting course', 'danger');
+            }
+        }
+
+        // Grade Management
+        document.getElementById('gradeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                student_id: parseInt(document.getElementById('gradeStudent').value),
+                course_id: parseInt(document.getElementById('gradeCourse').value),
+                grade: document.getElementById('gradeLetter').value,
+                semester: document.getElementById('semester').value,
+                academic_year: document.getElementById('academicYear').value
+            };
+            try {
+                const res = await fetch(`${API_BASE}/grades`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    loadGrades();
+                    document.getElementById('gradeForm').reset();
+                    showAlert('Grade added successfully!', 'success');
+                } else {
+                    showAlert(result.error || 'Error adding grade', 'danger');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        });
+
+        async function loadGrades() {
+            try {
+                const res = await fetch(`${API_BASE}/grades`);
+                const grades = await res.json();
+                const tbody = document.getElementById('gradesTable');
+                tbody.innerHTML = '';
+                
+                grades.forEach(g => {
+                    const row = tbody.insertRow();
+                    const gradeClass = getGradeColorClass(g.grade);
+                    row.innerHTML = `
+                        <td>${g.first_name} ${g.last_name} (${g.student_code})</td>
+                        <td>${g.course_code} - ${g.course_name}</td>
+                        <td><span class="badge ${gradeClass} badge-grade">${g.grade}</span></td>
+                        <td>${g.credit_hours}</td>
+                        <td>${g.semester || 'N/A'}</td>
+                        <td>${g.academic_year || 'N/A'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteGrade(${g.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                });
+            } catch (error) {
+                showAlert('Error loading grades', 'danger');
+            }
+        }
+
+        async function deleteGrade(id) {
+            if (!confirm('Delete this grade?')) return;
+            try {
+                await fetch(`${API_BASE}/grades/${id}`, {method: 'DELETE'});
+                loadGrades();
+                if (currentTranscriptStudentId) loadTranscript();
+                showAlert('Grade deleted', 'success');
+            } catch (error) {
+                showAlert('Error deleting grade', 'danger');
+            }
+        }
+
+        function getGradeColorClass(grade) {
+            if (grade.startsWith('A')) return 'bg-success';
+            if (grade.startsWith('B')) return 'bg-info';
+            if (grade.startsWith('C')) return 'bg-warning';
+            if (grade.startsWith('D')) return 'bg-danger';
+            return 'bg-secondary';
+        }
+
+        // Transcript View
+        async function loadTranscript() {
+            const studentId = document.getElementById('transcriptStudent').value;
+            if (!studentId) {
+                showAlert('Please select a student', 'warning');
+                return;
+            }
+            
+            currentTranscriptStudentId = studentId;
+            try {
+                const res = await fetch(`${API_BASE}/grades/student/${studentId}`);
+                const data = await res.json();
+                const view = document.getElementById('transcriptView');
+                
+                if (!data.student) {
+                    view.innerHTML = '<div class="alert alert-warning">Student not found</div>';
+                    return;
+                }
+                
+                const gpaColor = data.gpa >= 3.5 ? 'text-success' : data.gpa >= 2.5 ? 'text-warning' : 'text-danger';
+                
+                let html = `
+                    <div class="transcript-card">
+                        <h4>${data.student.first_name} ${data.student.last_name}</h4>
+                        <p class="mb-1">Student ID: ${data.student.student_id}</p>
+                        ${data.student.email ? `<p class="mb-1">Email: ${data.student.email}</p>` : ''}
+                        <hr style="border-color: rgba(255,255,255,0.3);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>GPA</small>
+                                <div class="gpa-display ${gpaColor}">${data.gpa.toFixed(2)}</div>
+                            </div>
+                            <div>
+                                <small>Total Credits</small>
+                                <div class="h3">${data.total_credits}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (data.grades.length > 0) {
+                    html += `
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Name</th>
+                                    <th>Credit Hours</th>
+                                    <th>Grade</th>
+                                    <th>Points</th>
+                                    <th>Semester</th>
+                                    <th>Academic Year</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    data.grades.forEach(g => {
+                        const gradeClass = getGradeColorClass(g.grade);
+                        html += `
+                            <tr>
+                                <td>${g.course_code}</td>
+                                <td>${g.course_name}</td>
+                                <td>${g.credit_hours}</td>
+                                <td><span class="badge ${gradeClass}">${g.grade}</span></td>
+                                <td>${g.points}</td>
+                                <td>${g.semester || 'N/A'}</td>
+                                <td>${g.academic_year || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `</tbody></table>`;
+                } else {
+                    html += '<div class="alert alert-info">No grades recorded yet.</div>';
+                }
+                
+                view.innerHTML = html;
+                document.getElementById('exportCsvBtn').disabled = false;
+                document.getElementById('exportPdfBtn').disabled = false;
+            } catch (error) {
+                showAlert('Error loading transcript', 'danger');
+            }
+        }
+
+        function exportCSV() {
+            if (!currentTranscriptStudentId) return;
+            window.open(`${API_BASE}/export/csv/student/${currentTranscriptStudentId}`, '_blank');
+        }
+
+        function exportPDF() {
+            if (!currentTranscriptStudentId) return;
+            window.open(`${API_BASE}/export/pdf/student/${currentTranscriptStudentId}`, '_blank');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
+
